@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>식단 기록 (1인 가구)</title>
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.55);
+      --line: rgba(255,255,255,.14);
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --accent: #7c5cff;
+      --accent2: #18c29c;
+      --danger: #ff4d6d;
+      --warn: #ffb020;
+      --ok: #2ecc71;
+      --radius: 18px;
+      --radius2: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    @media (prefers-color-scheme: light) {
+      :root{
+        --bg: #f6f7fb;
+        --panel: rgba(0,0,0,.04);
+        --panel2: rgba(0,0,0,.06);
+        --text: rgba(0,0,0,.88);
+        --muted: rgba(0,0,0,.62);
+        --muted2: rgba(0,0,0,.52);
+        --line: rgba(0,0,0,.10);
+        --shadow: 0 16px 40px rgba(15,23,42,.12);
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(124,92,255,.30), transparent 55%),
+        radial-gradient(900px 500px at 85% 18%, rgba(24,194,156,.24), transparent 60%),
+        radial-gradient(800px 500px at 30% 92%, rgba(255,176,32,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg));
+      padding: 26px 16px 40px;
+    }
+    a{color:inherit}
+    .wrap{max-width:1120px;margin:0 auto}
+    header{
+      display:flex; gap:14px; align-items:flex-end; justify-content:space-between;
+      margin-bottom: 18px;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .title h1{
+      margin:0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .title p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .pillbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel) 86%, transparent);
+      padding: 8px 10px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+    }
+    .pill .k{color:var(--muted2); font-size:12px}
+    .pill .v{font-family:var(--mono); font-size:12px}
+    .pill button{margin-left:2px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel) 92%, transparent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .card .hd h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .card .bd{padding: 14px}
+    .muted{color: var(--muted)}
+
+    .row{display:flex;gap:10px;align-items:center}
+    .row.wrap{flex-wrap:wrap}
+    .col{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:var(--muted2)}
+    input[type="text"], input[type="number"], input[type="datetime-local"], input[type="date"], textarea, select{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 88%, transparent);
+      color: var(--text);
+      outline: none;
+    }
+    textarea{min-height:86px;resize:vertical}
+    input::placeholder, textarea::placeholder{color: color-mix(in oklab, var(--muted2) 75%, transparent)}
+
+    .btn{
+      appearance:none;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 80%, transparent);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .btn:hover{background: color-mix(in oklab, var(--panel2) 92%, transparent); border-color: color-mix(in oklab, var(--line) 120%, transparent)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      border-color: color-mix(in oklab, var(--accent) 55%, var(--line));
+      background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 65%, transparent), color-mix(in oklab, var(--accent2) 38%, transparent));
+    }
+    .btn.danger{
+      border-color: color-mix(in oklab, var(--danger) 55%, var(--line));
+      background: color-mix(in oklab, var(--danger) 14%, var(--panel2));
+    }
+    .btn.ghost{background: transparent}
+    .btn.small{padding: 7px 10px; border-radius: 10px; font-size: 12px}
+
+    .hint{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    kbd{
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 85%, transparent);
+    }
+
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{
+      display:inline-flex;align-items:center;gap:7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 84%, transparent);
+      font-size: 12px;
+      color: var(--muted);
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip .dot{width:8px;height:8px;border-radius:999px;background: var(--accent)}
+    .chip:hover{background: color-mix(in oklab, var(--panel2) 95%, transparent)}
+    .chip.active{color: var(--text); border-color: color-mix(in oklab, var(--accent) 45%, var(--line))}
+    .chip.active .dot{background: var(--accent2)}
+
+    .stats{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px){ .stats{grid-template-columns: 1fr} }
+    .stat{
+      padding: 12px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 82%, transparent);
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .stat .k{font-size:12px;color:var(--muted2)}
+    .stat .v{font-family:var(--mono);font-size:14px}
+
+    .list{
+      display:flex;flex-direction:column;gap:10px;
+    }
+    .item{
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in oklab, var(--panel2) 80%, transparent);
+      overflow:hidden;
+    }
+    .item .top{
+      padding: 12px 12px 10px;
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+    }
+    .item .meta{
+      display:flex;flex-direction:column;gap:6px;min-width:0;
+    }
+    .item .name{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      font-weight: 780;
+      letter-spacing: -0.01em;
+      min-width:0;
+    }
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 11px;
+      color: var(--muted);
+      background: color-mix(in oklab, var(--panel2) 78%, transparent);
+      flex: 0 0 auto;
+    }
+    .badge .dot{width:7px;height:7px;border-radius:999px;background: var(--warn)}
+    .submeta{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+    .item .note{
+      padding: 0 12px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .item .actions{display:flex;gap:8px;flex:0 0 auto}
+    .empty{
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      color: var(--muted);
+      text-align:center;
+      background: color-mix(in oklab, var(--panel2) 66%, transparent);
+    }
+
+    .divider{height:1px;background: var(--line); margin: 12px 0}
+    .sr-only{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      max-width: min(720px, calc(100vw - 24px));
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel2) 88%, rgba(0,0,0,.15));
+      box-shadow: 0 12px 34px rgba(0,0,0,.22);
+      color: var(--text);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{opacity: 1; transform: translateX(-50%) translateY(-2px)}
+
+    dialog{
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0;
+      max-width: min(720px, calc(100vw - 24px));
+      width: 100%;
+      background: color-mix(in oklab, var(--bg) 86%, transparent);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+    dialog::backdrop{background: rgba(0,0,0,.55)}
+    .dlg-hd{
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .dlg-hd strong{font-size: 14px}
+    .dlg-bd{padding: 14px}
+    .dlg-ft{
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+    }
+    .mono{font-family:var(--mono)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>식단 기록</h1>
+        <p>끼니/간식/야식 제한 없이, 1인 가구용으로 빠르게 기록하고 검색하세요. 데이터는 이 브라우저의 <b>로컬 저장소</b>에만 저장됩니다.</p>
+      </div>
+      <div class="pillbar">
+        <div class="pill" title="현재 저장된 기록 수">
+          <span class="k">records</span>
+          <span class="v" id="pillCount">0</span>
+        </div>
+        <div class="pill" title="마지막 저장 시각">
+          <span class="k">saved</span>
+          <span class="v" id="pillSaved">—</span>
+        </div>
+        <div class="pill">
+          <button class="btn small ghost" id="btnExport" type="button">내보내기</button>
+          <button class="btn small ghost" id="btnImport" type="button">가져오기</button>
+          <button class="btn small danger ghost" id="btnReset" type="button">전체삭제</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="hd">
+          <h2 id="formTitle">새 기록</h2>
+          <div class="row">
+            <button class="btn small ghost" id="btnFillNow" type="button">지금 시간</button>
+            <button class="btn small ghost" id="btnClearForm" type="button">초기화</button>
+          </div>
+        </div>
+        <div class="bd">
+          <form id="entryForm" autocomplete="off">
+            <div class="row wrap">
+              <div class="col" style="flex: 1 1 220px">
+                <label for="fWhen">시간</label>
+                <input id="fWhen" type="datetime-local" required />
+              </div>
+              <div class="col" style="flex: 1 1 170px">
+                <label for="fType">분류</label>
+                <select id="fType">
+                  <option value="식사">식사</option>
+                  <option value="간식">간식</option>
+                  <option value="야식">야식</option>
+                  <option value="음료">음료</option>
+                  <option value="외식">외식</option>
+                  <option value="배달">배달</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="row wrap">
+              <div class="col" style="flex: 2 1 260px; min-width: 220px">
+                <label for="fName">무엇을 먹었나요?</label>
+                <input id="fName" type="text" placeholder="예: 김치볶음밥, 샐러드, 라면+계란" required />
+              </div>
+              <div class="col" style="flex: 1 1 120px; min-width: 120px">
+                <label for="fAmount">양(선택)</label>
+                <input id="fAmount" type="text" placeholder="예: 1인분, 2조각" />
+              </div>
+            </div>
+
+            <div class="row wrap" style="margin-top:10px">
+              <div class="col" style="flex: 1 1 180px">
+                <label for="fPlace">장소(선택)</label>
+                <input id="fPlace" type="text" placeholder="집/회사/카페..." />
+              </div>
+              <div class="col" style="flex: 1 1 180px">
+                <label for="fTags">태그(선택)</label>
+                <input id="fTags" type="text" placeholder="쉼표로 구분: 다이어트,치킨,저녁" />
+              </div>
+              <div class="col" style="flex: 0.8 1 140px">
+                <label for="fMood">만족도(선택)</label>
+                <select id="fMood">
+                  <option value="">선택안함</option>
+                  <option value="😋">😋 맛있음</option>
+                  <option value="🙂">🙂 무난</option>
+                  <option value="😐">😐 아쉬움</option>
+                  <option value="🤢">🤢 별로</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col" style="margin-top:10px">
+              <label for="fNote">메모(선택)</label>
+              <textarea id="fNote" placeholder="예: 단백질 추가하면 더 좋을 듯, 너무 늦게 먹음, 물 많이 마시기"></textarea>
+            </div>
+
+            <div class="row wrap" style="margin-top: 12px; justify-content:space-between">
+              <div class="row wrap" style="gap:8px">
+                <button class="btn primary" id="btnSubmit" type="submit">저장</button>
+                <button class="btn" id="btnQuickSnack" type="button">간식 빠른기록</button>
+                <button class="btn" id="btnQuickWater" type="button">물/음료 빠른기록</button>
+              </div>
+              <div class="row wrap" style="gap:8px">
+                <button class="btn danger" id="btnDeleteEditing" type="button" style="display:none">이 기록 삭제</button>
+              </div>
+            </div>
+
+            <p class="hint">
+              팁: 기록 추가는 <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, 검색창 포커스는 <kbd>/</kbd>.
+              내보내기/가져오기로 다른 PC로 옮길 수 있어요.
+            </p>
+            <input type="hidden" id="fId" />
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">
+          <h2>기록 보기</h2>
+          <div class="row wrap" style="justify-content:flex-end">
+            <button class="btn small ghost" id="btnToday" type="button">오늘</button>
+            <button class="btn small ghost" id="btnThisWeek" type="button">최근 7일</button>
+            <button class="btn small ghost" id="btnAll" type="button">전체</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="row wrap">
+            <div class="col" style="flex: 1 1 220px">
+              <label for="q">검색</label>
+              <input id="q" type="text" placeholder="이름/태그/메모/장소/분류를 검색" />
+            </div>
+            <div class="col" style="flex: 0.8 1 160px">
+              <label for="from">시작(선택)</label>
+              <input id="from" type="date" />
+            </div>
+            <div class="col" style="flex: 0.8 1 160px">
+              <label for="to">끝(선택)</label>
+              <input id="to" type="date" />
+            </div>
+            <div class="col" style="flex: 0.7 1 150px">
+              <label for="typeFilter">분류</label>
+              <select id="typeFilter">
+                <option value="">전체</option>
+                <option value="식사">식사</option>
+                <option value="간식">간식</option>
+                <option value="야식">야식</option>
+                <option value="음료">음료</option>
+                <option value="외식">외식</option>
+                <option value="배달">배달</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row wrap" style="justify-content:space-between; align-items:flex-start">
+            <div class="col" style="flex: 1 1 520px">
+              <label>자주 쓰는 태그(최근)</label>
+              <div class="chips" id="tagChips"></div>
+            </div>
+            <div class="col" style="flex: 0 0 auto; align-items:flex-end; gap:8px">
+              <label class="sr-only" for="sort">정렬</label>
+              <select id="sort">
+                <option value="desc">최신순</option>
+                <option value="asc">오래된순</option>
+              </select>
+              <button class="btn small ghost" id="btnExportCsv" type="button">CSV</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="stats" style="margin-bottom: 12px">
+            <div class="stat">
+              <div class="k">표시 중</div>
+              <div class="v" id="statShown">0</div>
+            </div>
+            <div class="stat">
+              <div class="k">기간(선택)</div>
+              <div class="v" id="statRange">—</div>
+            </div>
+            <div class="stat">
+              <div class="k">가장 많은 분류</div>
+              <div class="v" id="statTopType">—</div>
+            </div>
+          </div>
+
+          <div class="list" id="list"></div>
+          <div class="empty" id="empty" style="display:none">
+            아직 기록이 없거나, 조건에 맞는 기록이 없어요.<br/>
+            왼쪽에서 먼저 하나 기록해보세요.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="dlgExport">
+    <div class="dlg-hd">
+      <strong>내보내기</strong>
+      <button class="btn small ghost" type="button" data-close>닫기</button>
+    </div>
+    <div class="dlg-bd">
+      <p class="muted" style="margin:0 0 10px; line-height:1.5">
+        JSON은 앱의 전체 데이터(설정 포함)이며, 다른 PC/브라우저로 옮길 때 추천합니다.
+      </p>
+      <div class="row wrap" style="justify-content:space-between; gap:10px">
+        <button class="btn primary" id="btnDownloadJson" type="button">JSON 다운로드</button>
+        <button class="btn" id="btnCopyJson" type="button">JSON 복사</button>
+      </div>
+      <div class="divider"></div>
+      <label for="exportText">데이터</label>
+      <textarea id="exportText" class="mono" spellcheck="false" style="min-height:220px"></textarea>
+    </div>
+    <div class="dlg-ft">
+      <button class="btn ghost" type="button" data-close>닫기</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgImport">
+    <div class="dlg-hd">
+      <strong>가져오기</strong>
+      <button class="btn small ghost" type="button" data-close>닫기</button>
+    </div>
+    <div class="dlg-bd">
+      <p class="muted" style="margin:0 0 10px; line-height:1.5">
+        아래에 JSON을 붙여넣거나, 파일로 가져오세요. (기본은 <b>병합</b>이며, 중복 ID는 새 데이터로 덮어씁니다.)
+      </p>
+      <div class="row wrap" style="justify-content:space-between; gap:10px">
+        <input id="importFile" type="file" accept="application/json" />
+        <div class="row wrap" style="gap:8px">
+          <label class="row" style="gap:8px; align-items:center; cursor:pointer">
+            <input id="importReplace" type="checkbox" />
+            <span class="muted">전체 교체</span>
+          </label>
+          <button class="btn primary" id="btnApplyImport" type="button">적용</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <label for="importText">JSON</label>
+      <textarea id="importText" class="mono" spellcheck="false" placeholder='{"version":1,"updatedAt":...,"entries":[...]}' style="min-height:220px"></textarea>
+    </div>
+    <div class="dlg-ft">
+      <button class="btn ghost" type="button" data-close>닫기</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    ;(() => {
+      "use strict";
+
+      const STORAGE_KEY = "sikdan.v1";
+      const VERSION = 1;
+
+      /** @typedef {{id:string, when:number, type:string, name:string, amount?:string, place?:string, tags:string[], mood?:string, note?:string, createdAt:number, updatedAt:number}} Entry */
+      /** @typedef {{version:number, updatedAt:number, entries:Entry[]}} AppState */
+
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+      const els = {
+        pillCount: $("#pillCount"),
+        pillSaved: $("#pillSaved"),
+
+        formTitle: $("#formTitle"),
+        entryForm: $("#entryForm"),
+        fId: $("#fId"),
+        fWhen: $("#fWhen"),
+        fType: $("#fType"),
+        fName: $("#fName"),
+        fAmount: $("#fAmount"),
+        fPlace: $("#fPlace"),
+        fTags: $("#fTags"),
+        fMood: $("#fMood"),
+        fNote: $("#fNote"),
+        btnSubmit: $("#btnSubmit"),
+        btnDeleteEditing: $("#btnDeleteEditing"),
+        btnFillNow: $("#btnFillNow"),
+        btnClearForm: $("#btnClearForm"),
+        btnQuickSnack: $("#btnQuickSnack"),
+        btnQuickWater: $("#btnQuickWater"),
+
+        q: $("#q"),
+        from: $("#from"),
+        to: $("#to"),
+        typeFilter: $("#typeFilter"),
+        sort: $("#sort"),
+        tagChips: $("#tagChips"),
+
+        btnToday: $("#btnToday"),
+        btnThisWeek: $("#btnThisWeek"),
+        btnAll: $("#btnAll"),
+        btnExport: $("#btnExport"),
+        btnImport: $("#btnImport"),
+        btnReset: $("#btnReset"),
+        btnExportCsv: $("#btnExportCsv"),
+
+        list: $("#list"),
+        empty: $("#empty"),
+
+        statShown: $("#statShown"),
+        statRange: $("#statRange"),
+        statTopType: $("#statTopType"),
+
+        dlgExport: $("#dlgExport"),
+        exportText: $("#exportText"),
+        btnDownloadJson: $("#btnDownloadJson"),
+        btnCopyJson: $("#btnCopyJson"),
+
+        dlgImport: $("#dlgImport"),
+        importText: $("#importText"),
+        importFile: $("#importFile"),
+        importReplace: $("#importReplace"),
+        btnApplyImport: $("#btnApplyImport"),
+
+        toast: $("#toast"),
+      };
+
+      /** @type {AppState} */
+      let state = { version: VERSION, updatedAt: Date.now(), entries: [] };
+      /** @type {Set<string>} */
+      let selectedTags = new Set();
+
+      function nowLocalInputValue(ts = Date.now()) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, "0");
+        const y = d.getFullYear();
+        const m = pad(d.getMonth() + 1);
+        const dd = pad(d.getDate());
+        const hh = pad(d.getHours());
+        const mm = pad(d.getMinutes());
+        return `${y}-${m}-${dd}T${hh}:${mm}`;
+      }
+
+      function dateInputValue(ts) {
+        const d = new Date(ts);
+        const pad = (n) => String(n).padStart(2, "0");
+        const y = d.getFullYear();
+        const m = pad(d.getMonth() + 1);
+        const dd = pad(d.getDate());
+        return `${y}-${m}-${dd}`;
+      }
+
+      function parseDateInput(v, endOfDay = false) {
+        if (!v) return null;
+        // YYYY-MM-DD in local time
+        const [y, m, d] = v.split("-").map((x) => Number(x));
+        if (!y || !m || !d) return null;
+        const dt = new Date(y, m - 1, d, endOfDay ? 23 : 0, endOfDay ? 59 : 0, endOfDay ? 59 : 0, endOfDay ? 999 : 0);
+        return dt.getTime();
+      }
+
+      function safeJsonParse(text) {
+        try { return { ok: true, value: JSON.parse(text) }; }
+        catch (e) { return { ok: false, error: e }; }
+      }
+
+      function uid() {
+        if (crypto && crypto.randomUUID) return crypto.randomUUID();
+        // fallback: reasonably unique
+        return `id_${Date.now().toString(16)}_${Math.random().toString(16).slice(2)}`;
+      }
+
+      function normalizeTags(text) {
+        if (!text) return [];
+        const raw = text
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .slice(0, 30);
+        const seen = new Set();
+        const out = [];
+        for (const t of raw) {
+          const k = t.toLowerCase();
+          if (seen.has(k)) continue;
+          seen.add(k);
+          out.push(t);
+        }
+        return out;
+      }
+
+      function fmtWhen(ts) {
+        const d = new Date(ts);
+        const y = d.getFullYear();
+        const m = d.getMonth() + 1;
+        const dd = d.getDate();
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const dow = ["일","월","화","수","목","금","토"][d.getDay()];
+        return `${y}.${m}.${dd} (${dow}) ${hh}:${mm}`;
+      }
+
+      function toast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        window.clearTimeout(toast._t);
+        toast._t = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+      }
+
+      function load() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          state = { version: VERSION, updatedAt: Date.now(), entries: [] };
+          return;
+        }
+        const parsed = safeJsonParse(raw);
+        if (!parsed.ok || !parsed.value) {
+          state = { version: VERSION, updatedAt: Date.now(), entries: [] };
+          return;
+        }
+        const v = parsed.value;
+        if (!v || typeof v !== "object" || !Array.isArray(v.entries)) {
+          state = { version: VERSION, updatedAt: Date.now(), entries: [] };
+          return;
+        }
+        const entries = v.entries
+          .filter((e) => e && typeof e === "object")
+          .map((e) => ({
+            id: String(e.id || uid()),
+            when: Number(e.when || Date.now()),
+            type: String(e.type || "식사"),
+            name: String(e.name || ""),
+            amount: e.amount ? String(e.amount) : "",
+            place: e.place ? String(e.place) : "",
+            tags: Array.isArray(e.tags) ? e.tags.map(String).filter(Boolean).slice(0, 30) : normalizeTags(String(e.tags || "")),
+            mood: e.mood ? String(e.mood) : "",
+            note: e.note ? String(e.note) : "",
+            createdAt: Number(e.createdAt || e.when || Date.now()),
+            updatedAt: Number(e.updatedAt || Date.now()),
+          }))
+          .filter((e) => e.name.trim().length > 0);
+        state = {
+          version: Number(v.version || VERSION),
+          updatedAt: Number(v.updatedAt || Date.now()),
+          entries,
+        };
+      }
+
+      function save() {
+        state.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        els.pillSaved.textContent = new Date(state.updatedAt).toLocaleString();
+        els.pillCount.textContent = String(state.entries.length);
+      }
+
+      function resetAll() {
+        state = { version: VERSION, updatedAt: Date.now(), entries: [] };
+        selectedTags = new Set();
+        localStorage.removeItem(STORAGE_KEY);
+        renderAll();
+        toast("전체 기록을 삭제했어요.");
+      }
+
+      function setFormModeEditing(entry) {
+        els.formTitle.textContent = "기록 수정";
+        els.btnSubmit.textContent = "수정 저장";
+        els.btnDeleteEditing.style.display = "";
+        els.fId.value = entry.id;
+      }
+      function setFormModeNew() {
+        els.formTitle.textContent = "새 기록";
+        els.btnSubmit.textContent = "저장";
+        els.btnDeleteEditing.style.display = "none";
+        els.fId.value = "";
+      }
+
+      function clearForm({ keepWhen = true } = {}) {
+        const whenVal = els.fWhen.value;
+        setFormModeNew();
+        if (!keepWhen) els.fWhen.value = nowLocalInputValue();
+        else els.fWhen.value = whenVal || nowLocalInputValue();
+        els.fType.value = "식사";
+        els.fName.value = "";
+        els.fAmount.value = "";
+        els.fPlace.value = "";
+        els.fTags.value = "";
+        els.fMood.value = "";
+        els.fNote.value = "";
+        els.fName.focus();
+      }
+
+      function getFormEntryDraft() {
+        const whenStr = els.fWhen.value;
+        const when = whenStr ? new Date(whenStr).getTime() : Date.now();
+        const type = els.fType.value || "식사";
+        const name = els.fName.value.trim();
+        const amount = els.fAmount.value.trim();
+        const place = els.fPlace.value.trim();
+        const tags = normalizeTags(els.fTags.value);
+        const mood = els.fMood.value || "";
+        const note = els.fNote.value.trim();
+        return { when, type, name, amount, place, tags, mood, note };
+      }
+
+      function upsertFromForm() {
+        const draft = getFormEntryDraft();
+        if (!draft.name) {
+          toast("무엇을 먹었는지 입력해 주세요.");
+          els.fName.focus();
+          return;
+        }
+        const id = els.fId.value || uid();
+        const existingIdx = state.entries.findIndex((e) => e.id === id);
+        const now = Date.now();
+        /** @type {Entry} */
+        const entry = {
+          id,
+          when: draft.when,
+          type: draft.type,
+          name: draft.name,
+          amount: draft.amount,
+          place: draft.place,
+          tags: draft.tags,
+          mood: draft.mood,
+          note: draft.note,
+          createdAt: existingIdx >= 0 ? state.entries[existingIdx].createdAt : now,
+          updatedAt: now,
+        };
+        if (existingIdx >= 0) state.entries.splice(existingIdx, 1, entry);
+        else state.entries.push(entry);
+        save();
+        renderAll();
+        clearForm({ keepWhen: true });
+        toast(existingIdx >= 0 ? "수정 저장했어요." : "저장했어요.");
+      }
+
+      function deleteEntry(id) {
+        const idx = state.entries.findIndex((e) => e.id === id);
+        if (idx < 0) return;
+        state.entries.splice(idx, 1);
+        save();
+        renderAll();
+        toast("삭제했어요.");
+      }
+
+      function getFilters() {
+        const query = els.q.value.trim().toLowerCase();
+        const fromTs = parseDateInput(els.from.value, false);
+        const toTs = parseDateInput(els.to.value, true);
+        const type = els.typeFilter.value;
+        const sort = els.sort.value;
+        return { query, fromTs, toTs, type, sort, tags: new Set(selectedTags) };
+      }
+
+      function matchesEntry(e, f) {
+        if (f.fromTs != null && e.when < f.fromTs) return false;
+        if (f.toTs != null && e.when > f.toTs) return false;
+        if (f.type && e.type !== f.type) return false;
+        if (f.tags && f.tags.size > 0) {
+          const set = new Set((e.tags || []).map((t) => t.toLowerCase()));
+          for (const t of f.tags) if (!set.has(t.toLowerCase())) return false;
+        }
+        if (f.query) {
+          const hay = [
+            e.name,
+            e.type,
+            e.amount || "",
+            e.place || "",
+            (e.tags || []).join(" "),
+            e.mood || "",
+            e.note || "",
+          ].join(" ").toLowerCase();
+          if (!hay.includes(f.query)) return false;
+        }
+        return true;
+      }
+
+      function computeTopTags(limit = 14) {
+        const counts = new Map();
+        // 최근 120개만 가중치 없이 카운트 (최근 태그가 더 쓸모있어서)
+        const recent = [...state.entries].sort((a,b) => b.when - a.when).slice(0, 120);
+        for (const e of recent) {
+          for (const t of (e.tags || [])) {
+            const key = t.trim();
+            if (!key) continue;
+            counts.set(key, (counts.get(key) || 0) + 1);
+          }
+        }
+        return [...counts.entries()]
+          .sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], "ko"))
+          .slice(0, limit)
+          .map(([tag, cnt]) => ({ tag, cnt }));
+      }
+
+      function renderTagChips() {
+        const top = computeTopTags();
+        els.tagChips.innerHTML = "";
+        if (top.length === 0) {
+          const s = document.createElement("div");
+          s.className = "muted";
+          s.style.fontSize = "12px";
+          s.textContent = "아직 태그가 없어요. 기록 시 태그를 넣어보세요.";
+          els.tagChips.appendChild(s);
+          return;
+        }
+        for (const { tag, cnt } of top) {
+          const chip = document.createElement("div");
+          chip.className = "chip" + (selectedTags.has(tag) ? " active" : "");
+          chip.setAttribute("role", "button");
+          chip.setAttribute("tabindex", "0");
+          chip.title = `최근 기록에서 ${cnt}회`;
+          chip.innerHTML = `<span class="dot"></span><span>${escapeHtml(tag)}</span>`;
+          chip.addEventListener("click", () => toggleTag(tag));
+          chip.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggleTag(tag); }
+          });
+          els.tagChips.appendChild(chip);
+        }
+      }
+
+      function toggleTag(tag) {
+        if (selectedTags.has(tag)) selectedTags.delete(tag);
+        else selectedTags.add(tag);
+        renderAll();
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&","&amp;")
+          .replaceAll("<","&lt;")
+          .replaceAll(">","&gt;")
+          .replaceAll("\"","&quot;")
+          .replaceAll("'","&#039;");
+      }
+
+      function typeDotColor(type) {
+        switch (type) {
+          case "식사": return "var(--accent2)";
+          case "간식": return "var(--warn)";
+          case "야식": return "var(--danger)";
+          case "음료": return "var(--accent)";
+          case "외식": return "color-mix(in oklab, var(--accent) 30%, var(--warn))";
+          case "배달": return "color-mix(in oklab, var(--danger) 30%, var(--warn))";
+          default: return "var(--muted2)";
+        }
+      }
+
+      function renderList() {
+        const f = getFilters();
+        const all = [...state.entries].filter((e) => matchesEntry(e, f));
+        all.sort((a,b) => f.sort === "asc" ? (a.when - b.when) : (b.when - a.when));
+
+        els.list.innerHTML = "";
+        els.empty.style.display = all.length === 0 ? "" : "none";
+
+        for (const e of all) {
+          const item = document.createElement("div");
+          item.className = "item";
+          const tagBadges = (e.tags || []).slice(0, 10).map((t) => `<span class="badge" title="태그">${escapeHtml(t)}</span>`).join("");
+          const dot = typeDotColor(e.type);
+          const subparts = [
+            `<span class="badge" title="시간"><span class="dot" style="background:${dot}"></span>${escapeHtml(e.type)}</span>`,
+            e.amount ? `<span class="badge" title="양">🍽️ ${escapeHtml(e.amount)}</span>` : "",
+            e.place ? `<span class="badge" title="장소">📍 ${escapeHtml(e.place)}</span>` : "",
+            e.mood ? `<span class="badge" title="만족도">${escapeHtml(e.mood)}</span>` : "",
+          ].filter(Boolean).join("");
+
+          item.innerHTML = `
+            <div class="top">
+              <div class="meta">
+                <div class="name">
+                  <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${escapeHtml(e.name)}</span>
+                </div>
+                <div class="submeta">
+                  <span class="mono">${escapeHtml(fmtWhen(e.when))}</span>
+                </div>
+                <div class="row wrap" style="gap:8px; margin-top:2px">
+                  ${subparts}
+                  ${tagBadges}
+                </div>
+              </div>
+              <div class="actions">
+                <button class="btn small" type="button" data-edit="${escapeHtml(e.id)}">수정</button>
+                <button class="btn small danger" type="button" data-del="${escapeHtml(e.id)}">삭제</button>
+              </div>
+            </div>
+            ${e.note ? `<div class="note">${escapeHtml(e.note)}</div>` : ""}
+          `;
+          els.list.appendChild(item);
+        }
+
+        // actions
+        $$("[data-edit]", els.list).forEach((b) => b.addEventListener("click", () => startEdit(b.getAttribute("data-edit"))));
+        $$("[data-del]", els.list).forEach((b) => b.addEventListener("click", () => {
+          const id = b.getAttribute("data-del");
+          if (!id) return;
+          if (!confirm("이 기록을 삭제할까요?")) return;
+          // if currently editing same, clear form
+          if (els.fId.value === id) clearForm({ keepWhen: true });
+          deleteEntry(id);
+        }));
+
+        // stats
+        els.statShown.textContent = String(all.length);
+        els.statRange.textContent = formatRangeLabel(f.fromTs, f.toTs);
+        els.statTopType.textContent = computeTopType(all);
+      }
+
+      function computeTopType(list) {
+        if (!list || list.length === 0) return "—";
+        const m = new Map();
+        for (const e of list) m.set(e.type, (m.get(e.type) || 0) + 1);
+        const best = [...m.entries()].sort((a,b) => b[1] - a[1])[0];
+        return best ? `${best[0]} (${best[1]})` : "—";
+      }
+
+      function formatRangeLabel(fromTs, toTs) {
+        if (fromTs == null && toTs == null) return "전체";
+        const from = fromTs != null ? new Date(fromTs).toLocaleDateString() : "—";
+        const to = toTs != null ? new Date(toTs).toLocaleDateString() : "—";
+        return `${from} ~ ${to}`;
+      }
+
+      function startEdit(id) {
+        const e = state.entries.find((x) => x.id === id);
+        if (!e) return;
+        setFormModeEditing(e);
+        els.fWhen.value = nowLocalInputValue(e.when);
+        els.fType.value = e.type || "식사";
+        els.fName.value = e.name || "";
+        els.fAmount.value = e.amount || "";
+        els.fPlace.value = e.place || "";
+        els.fTags.value = (e.tags || []).join(", ");
+        els.fMood.value = e.mood || "";
+        els.fNote.value = e.note || "";
+        els.fName.focus();
+        toast("수정 모드로 전환했어요.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderAll() {
+        els.pillCount.textContent = String(state.entries.length);
+        els.pillSaved.textContent = state.updatedAt ? new Date(state.updatedAt).toLocaleString() : "—";
+        renderTagChips();
+        renderList();
+      }
+
+      function openDialog(dlg) {
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+      }
+      function closeDialog(dlg) {
+        if (typeof dlg.close === "function") dlg.close();
+        else dlg.removeAttribute("open");
+      }
+
+      function getExportJsonText() {
+        // sort by when asc for stable export
+        const data = {
+          version: VERSION,
+          updatedAt: Date.now(),
+          entries: [...state.entries].sort((a,b) => a.when - b.when),
+        };
+        return JSON.stringify(data, null, 2);
+      }
+
+      function downloadText(filename, text) {
+        const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function toCsv(rows) {
+        const esc = (v) => {
+          const s = String(v ?? "");
+          if (/[",\n\r]/.test(s)) return `"${s.replaceAll("\"","\"\"")}"`;
+          return s;
+        };
+        return rows.map((r) => r.map(esc).join(",")).join("\n");
+      }
+
+      function exportCsvCurrentView() {
+        const f = getFilters();
+        const view = [...state.entries].filter((e) => matchesEntry(e, f));
+        view.sort((a,b) => (a.when - b.when));
+        const header = ["when","type","name","amount","place","tags","mood","note"];
+        const rows = [header];
+        for (const e of view) {
+          rows.push([
+            new Date(e.when).toISOString(),
+            e.type,
+            e.name,
+            e.amount || "",
+            e.place || "",
+            (e.tags || []).join("|"),
+            e.mood || "",
+            (e.note || "").replaceAll("\n","\\n"),
+          ]);
+        }
+        const csv = toCsv(rows);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0,10);
+        a.href = url;
+        a.download = `sikdan_${stamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast("CSV를 다운로드했어요.");
+      }
+
+      function applyImport(text, { replace = false } = {}) {
+        const parsed = safeJsonParse(text);
+        if (!parsed.ok) {
+          toast("JSON 형식이 올바르지 않아요.");
+          return;
+        }
+        const v = parsed.value;
+        if (!v || typeof v !== "object" || !Array.isArray(v.entries)) {
+          toast("가져올 데이터 구조가 올바르지 않아요.");
+          return;
+        }
+        const imported = v.entries
+          .filter((e) => e && typeof e === "object")
+          .map((e) => ({
+            id: String(e.id || uid()),
+            when: Number(e.when || Date.now()),
+            type: String(e.type || "식사"),
+            name: String(e.name || ""),
+            amount: e.amount ? String(e.amount) : "",
+            place: e.place ? String(e.place) : "",
+            tags: Array.isArray(e.tags) ? e.tags.map(String).filter(Boolean).slice(0, 30) : normalizeTags(String(e.tags || "")),
+            mood: e.mood ? String(e.mood) : "",
+            note: e.note ? String(e.note) : "",
+            createdAt: Number(e.createdAt || e.when || Date.now()),
+            updatedAt: Number(e.updatedAt || Date.now()),
+          }))
+          .filter((e) => e.name.trim().length > 0);
+
+        if (replace) {
+          state.entries = imported;
+        } else {
+          const map = new Map(state.entries.map((e) => [e.id, e]));
+          for (const e of imported) map.set(e.id, e);
+          state.entries = [...map.values()];
+        }
+        save();
+        renderAll();
+        toast(replace ? "데이터를 교체했어요." : "데이터를 병합했어요.");
+      }
+
+      function setRangePreset(preset) {
+        const now = Date.now();
+        if (preset === "today") {
+          const d = new Date();
+          const y = d.getFullYear();
+          const m = d.getMonth();
+          const dd = d.getDate();
+          const start = new Date(y, m, dd, 0, 0, 0, 0).getTime();
+          const end = new Date(y, m, dd, 23, 59, 59, 999).getTime();
+          els.from.value = dateInputValue(start);
+          els.to.value = dateInputValue(end);
+        } else if (preset === "week") {
+          const start = now - 6 * 24 * 3600 * 1000;
+          els.from.value = dateInputValue(start);
+          els.to.value = dateInputValue(now);
+        } else {
+          els.from.value = "";
+          els.to.value = "";
+        }
+        renderAll();
+      }
+
+      function initDialogs() {
+        // close buttons
+        $$("[data-close]").forEach((b) => b.addEventListener("click", () => {
+          const dlg = b.closest("dialog");
+          if (dlg) closeDialog(dlg);
+        }));
+        // click backdrop to close
+        [els.dlgExport, els.dlgImport].forEach((dlg) => {
+          dlg.addEventListener("click", (ev) => {
+            if (ev.target === dlg) closeDialog(dlg);
+          });
+        });
+      }
+
+      function bindEvents() {
+        els.entryForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          upsertFromForm();
+        });
+
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "/" && document.activeElement && !["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) {
+            ev.preventDefault();
+            els.q.focus();
+          }
+          if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+            // Only when focus is within form inputs
+            const inForm = els.entryForm.contains(document.activeElement);
+            if (inForm) {
+              ev.preventDefault();
+              upsertFromForm();
+            }
+          }
+          if (ev.key === "Escape") {
+            // escape clears edit mode if in editing and dialog not open
+            const anyOpen = $$("dialog[open]").length > 0;
+            if (!anyOpen && els.fId.value) {
+              clearForm({ keepWhen: true });
+              toast("새 기록 모드로 돌아왔어요.");
+            }
+          }
+        });
+
+        // form helpers
+        els.btnFillNow.addEventListener("click", () => { els.fWhen.value = nowLocalInputValue(); toast("시간을 현재로 설정했어요."); });
+        els.btnClearForm.addEventListener("click", () => clearForm({ keepWhen: false }));
+        els.btnDeleteEditing.addEventListener("click", () => {
+          const id = els.fId.value;
+          if (!id) return;
+          if (!confirm("이 기록을 삭제할까요?")) return;
+          clearForm({ keepWhen: true });
+          deleteEntry(id);
+        });
+
+        // quick adds
+        els.btnQuickSnack.addEventListener("click", () => {
+          els.fType.value = "간식";
+          if (!els.fWhen.value) els.fWhen.value = nowLocalInputValue();
+          els.fName.focus();
+          toast("간식 빠른기록: 분류를 간식으로 설정했어요.");
+        });
+        els.btnQuickWater.addEventListener("click", () => {
+          els.fType.value = "음료";
+          if (!els.fWhen.value) els.fWhen.value = nowLocalInputValue();
+          if (!els.fName.value) els.fName.value = "물/음료";
+          els.fNote.focus();
+          toast("음료 빠른기록을 준비했어요.");
+        });
+
+        // filters
+        const rerender = () => renderAll();
+        ["input","change"].forEach((evt) => {
+          els.q.addEventListener(evt, rerender);
+          els.from.addEventListener(evt, rerender);
+          els.to.addEventListener(evt, rerender);
+          els.typeFilter.addEventListener(evt, rerender);
+          els.sort.addEventListener(evt, rerender);
+        });
+
+        els.btnToday.addEventListener("click", () => setRangePreset("today"));
+        els.btnThisWeek.addEventListener("click", () => setRangePreset("week"));
+        els.btnAll.addEventListener("click", () => setRangePreset("all"));
+
+        // export/import/reset
+        els.btnExport.addEventListener("click", () => {
+          const text = getExportJsonText();
+          els.exportText.value = text;
+          openDialog(els.dlgExport);
+        });
+        els.btnDownloadJson.addEventListener("click", () => {
+          const text = els.exportText.value || getExportJsonText();
+          const stamp = new Date().toISOString().slice(0,10);
+          downloadText(`sikdan_${stamp}.json`, text);
+          toast("JSON을 다운로드했어요.");
+        });
+        els.btnCopyJson.addEventListener("click", async () => {
+          const text = els.exportText.value || getExportJsonText();
+          try {
+            await navigator.clipboard.writeText(text);
+            toast("JSON을 클립보드에 복사했어요.");
+          } catch {
+            els.exportText.focus();
+            els.exportText.select();
+            toast("복사가 막혀서, 텍스트를 선택했어요. Ctrl+C로 복사하세요.");
+          }
+        });
+
+        els.btnImport.addEventListener("click", () => {
+          els.importText.value = "";
+          els.importFile.value = "";
+          els.importReplace.checked = false;
+          openDialog(els.dlgImport);
+        });
+        els.importFile.addEventListener("change", async () => {
+          const file = els.importFile.files && els.importFile.files[0];
+          if (!file) return;
+          const text = await file.text();
+          els.importText.value = text;
+          toast("파일 내용을 불러왔어요.");
+        });
+        els.btnApplyImport.addEventListener("click", () => {
+          const text = (els.importText.value || "").trim();
+          if (!text) { toast("가져올 JSON을 입력해 주세요."); return; }
+          applyImport(text, { replace: els.importReplace.checked });
+          closeDialog(els.dlgImport);
+        });
+
+        els.btnReset.addEventListener("click", () => {
+          if (state.entries.length === 0) { toast("삭제할 기록이 없어요."); return; }
+          if (!confirm("정말 전체 기록을 삭제할까요? 되돌릴 수 없어요.")) return;
+          resetAll();
+        });
+
+        els.btnExportCsv.addEventListener("click", exportCsvCurrentView);
+      }
+
+      function init() {
+        load();
+        initDialogs();
+        bindEvents();
+        // default when
+        els.fWhen.value = nowLocalInputValue();
+        save(); // ensures pills are set even for fresh state
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
+
